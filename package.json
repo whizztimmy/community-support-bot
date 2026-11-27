@@ -1,0 +1,19 @@
+{
+  "name": "community-support-bot",
+  "version": "0.1.0",
+  "description": "Unofficial demo: Discord support and moderation bot for a bandwidth-sharing network community. Scam filter, sourced FAQ answers, bug report gate, weekly feedback digest.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/bot.js",
+    "register": "node --env-file=.env scripts/register-commands.js",
+    "simulate": "node scripts/simulate.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}

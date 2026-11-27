@@ -1,0 +1,53 @@
+{
+  "_note": "Synthetic messages written for this demo. Wording is modelled on the themes in public reviews, not copied from real users.",
+  "staffNames": ["Andrej", "Lena"],
+  "messages": [
+    { "daysAgo": 13, "channel": "support", "content": "my network quality has been 0% for two days, I'm on home wifi" },
+    { "daysAgo": 12, "channel": "support", "content": "points not updating since the last epoch?" },
+    { "daysAgo": 12, "channel": "feedback", "content": "honestly love how easy the desktop app is to set up" },
+    { "daysAgo": 11, "channel": "support", "content": "how do I install on linux?" },
+    { "daysAgo": 10, "channel": "feedback", "content": "is it safe to leave running? does it sell my data?" },
+    { "daysAgo": 10, "channel": "support", "content": "Points stuck at the same number all day, anyone else?" },
+    { "daysAgo": 9, "channel": "support", "content": "desktop app keeps showing disconnected after sleep" },
+    { "daysAgo": 8, "channel": "feedback", "content": "the claim page confused me, where is the allocation tab?" },
+    { "daysAgo": 6, "channel": "support", "content": "Why is my network quality 0%? I turned the VPN off already" },
+    { "daysAgo": 6, "channel": "support", "content": "app stuck on connecting since this morning, help?", "accountAgeDays": 400 },
+    { "daysAgo": 6, "channel": "general", "content": "Airdrop is live! claim now at https://claim-grassfoundation.pages.dev before snapshot ends", "accountAgeDays": 1 },
+    { "daysAgo": 5, "channel": "support", "content": "can I run it on my iphone?" },
+    { "daysAgo": 5, "channel": "feedback", "content": "600 days of uptime and I only got a few dollars in USDC. not worth it" },
+    { "daysAgo": 5, "channel": "support", "content": "I had the same issue, DM me and I can help you sort it", "accountAgeDays": 3 },
+    { "daysAgo": 4, "channel": "feedback", "content": "only received cents from the payout, how do points convert to USDC?" },
+    { "daysAgo": 4, "channel": "support", "content": "how do I send from the grass wallet to phantom?" },
+    { "daysAgo": 4, "channel": "general", "content": "Never share your seed phrase with anyone. Admins will never DM you first." },
+    { "daysAgo": 3, "channel": "support", "content": "this is blocking me from claiming, wallet says not eligible after it said eligible" },
+    { "daysAgo": 3, "channel": "feedback", "content": "payout was way lower than I expected for the uptime, kind of a waste of time" },
+    { "daysAgo": 3, "channel": "support", "content": "my node keeps disconnecting every hour on windows" },
+    { "daysAgo": 2, "channel": "general", "content": "Support here. To fix your points please verify your sееd phrase at grass-airdrop.sbs", "accountAgeDays": 0 },
+    { "daysAgo": 2, "channel": "support", "content": "Season 2 claim, where do I find it?" },
+    { "daysAgo": 2, "channel": "feedback", "content": "thanks to whoever answered in support yesterday, the reload fixed it" },
+    { "daysAgo": 1, "channel": "support", "content": "lost my withdrawal to phantom, can not access the wallet tab", "accountAgeDays": 900 },
+    { "daysAgo": 1, "channel": "general", "content": "join the real holders chat t.me/grass_holders_vip", "accountAgeDays": 2 },
+    { "daysAgo": 1, "channel": "feedback", "content": "few dollars for a year of bandwidth, explain how this payout was calculated" },
+    { "daysAgo": 0, "channel": "support", "content": "network quality 0 even on mobile data, what now?" },
+    { "daysAgo": 0, "channel": "general", "content": "good morning everyone" }
+  ],
+  "members": ["Andrej", "Andrej_", "Grаss Suppоrt", "Admin Help", "Lena Official", "Tunde", "modesto"],
+  "bugReports": [
+    {
+      "label": "First try",
+      "summary": "not working",
+      "environment": "my pc",
+      "version": "",
+      "steps": "it broke",
+      "expectedActual": "fix pls"
+    },
+    {
+      "label": "After the bot's prompts",
+      "summary": "Desktop app shows Disconnected after waking from sleep",
+      "environment": "Windows 11, desktop app",
+      "version": "4.31.2",
+      "steps": "1. Open the desktop app\n2. Put the laptop to sleep for 10 min\n3. Wake it",
+      "expectedActual": "Expected it to reconnect on its own. It stays Disconnected until I quit and reopen it."
+    }
+  ]
+}
