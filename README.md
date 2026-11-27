@@ -2,6 +2,8 @@
 
 An unofficial demo Discord bot for the community of a bandwidth-sharing network (modelled on Grass). It is not affiliated with Grass or Wynd Labs. It was built to show how I'd approach the Community Support Specialist role: keep the server safe, answer the repeat questions, make bug reports that engineering can act on, and turn chatter into a weekly signal for the product team.
 
+**Live work sample:** https://whizztimmy.github.io/community-support-bot/ (community report, support playbook, and this bot's output). The page source is in `docs/`.
+
 ## What it does
 
 | Job | How |

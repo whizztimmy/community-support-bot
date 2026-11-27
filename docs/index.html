@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Community Pulse report, support playbook and a working Discord support bot. Unofficial work sample by Timothy Adetunji.">
+<meta property="og:title" content="Community Support Work Sample">
+<meta property="og:description" content="Community Pulse report, support playbook and a working Discord support bot. Unofficial work sample by Timothy Adetunji.">
+<meta property="og:type" content="website">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Community Support Work Sample</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app shell. Floating header with underline tabs; each tab is one working view (report tables, support queue, moderation console). */
+:root {
+  --bg: #ffffff;
+  --subtle: #fafafa;
+  --surface: #ffffff;
+  --line: #e4e4e7;
+  --line-soft: #f0f0f2;
+  --ink: #09090b;
+  --ink-2: #27272a;
+  --muted: #71717a;
+  --accent: #794bf6;
+  --accent-ink: #6a3cec;
+  --accent-soft: rgba(121, 75, 246, 0.08);
+  --accent-line: rgba(121, 75, 246, 0.22);
+  --console: #0c0d0f;
+  --console-2: #141518;
+  --console-line: #222428;
+  --console-ink: #e4e4e7;
+  --console-muted: #8b8b94;
+  --good: #16a34a;
+  --good-soft: rgba(34, 197, 94, 0.12);
+  --warn: #c2710c;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --bad: #dc2626;
+  --bad-soft: rgba(239, 68, 68, 0.1);
+  --shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px rgba(9, 9, 11, 0.06);
+  --font-ui: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-head: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #09090b; --subtle: #0f0f12; --surface: #111114; --line: #26262b; --line-soft: #1b1b1f;
+    --ink: #fafafa; --ink-2: #e4e4e7; --muted: #a1a1aa;
+    --accent: #9b7bff; --accent-ink: #b39bff; --accent-soft: rgba(155, 123, 255, 0.12); --accent-line: rgba(155, 123, 255, 0.3);
+    --console: #060709; --console-2: #0e0f12; --console-line: #1d1f23;
+    --good: #4ade80; --good-soft: rgba(74, 222, 128, 0.12); --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.12);
+    --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #09090b; --subtle: #0f0f12; --surface: #111114; --line: #26262b; --line-soft: #1b1b1f;
+  --ink: #fafafa; --ink-2: #e4e4e7; --muted: #a1a1aa;
+  --accent: #9b7bff; --accent-ink: #b39bff; --accent-soft: rgba(155, 123, 255, 0.12); --accent-line: rgba(155, 123, 255, 0.3);
+  --console: #060709; --console-2: #0e0f12; --console-line: #1d1f23;
+  --good: #4ade80; --good-soft: rgba(74, 222, 128, 0.12); --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.12);
+  --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: var(--accent-ink); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3, p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+.shell { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- header ---------- */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; padding-block: 12px 0; background: linear-gradient(var(--bg) 70%, transparent); }
+.bar { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 10px 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-weight: 600; font-size: 12px; flex: none; }
+.brand-name { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.brand-sub { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.tabs { display: flex; gap: 2px; margin-left: 12px; height: 100%; }
+.tabs a { display: flex; align-items: center; padding: 0 12px; color: var(--muted); font-weight: 500; font-size: 13.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; text-decoration: none; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.bar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); white-space: nowrap; padding: 0 6px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); flex: none; }
+.dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.dot.bad { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.dot.muted { background: var(--muted); box-shadow: none; }
+.icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--subtle); cursor: pointer; color: var(--ink-2); }
+.icon-btn:hover { border-color: var(--accent-line); color: var(--accent-ink); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; }
+.pill.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- page head ---------- */
+.view { padding-block: 36px 64px; }
+.view[hidden] { display: none !important; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.head h1 { font-family: var(--font-head); font-weight: 600; font-size: 30px; letter-spacing: -0.01em; line-height: 1.15; }
+.head p { color: var(--muted); max-width: 62ch; margin-top: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12.5px; }
+.meta b { color: var(--ink-2); font-weight: 500; }
+
+.section { margin-top: 32px; display: grid; gap: 12px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.section-head h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.005em; }
+.section-head p { color: var(--muted); font-size: 13px; }
+
+/* ---------- alert ---------- */
+.alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 24px; padding: 14px 16px; border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 10px; }
+.alert .count { font-family: var(--font-head); font-weight: 600; font-size: 26px; color: var(--accent-ink); font-variant-numeric: tabular-nums; line-height: 1; min-width: 3.2ch; text-align: center; }
+.alert .count small { display: block; font-family: var(--font-ui); font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+.alert p { color: var(--ink-2); }
+.alert b { color: var(--ink); font-weight: 600; }
+
+/* ---------- stat strip ---------- */
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.strip > div { padding: 14px 16px; border-right: 1px solid var(--line); min-width: 0; }
+.strip > div:last-child { border-right: 0; }
+.strip .k { color: var(--muted); font-size: 12.5px; }
+.strip .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 2px; }
+.strip .v span { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+
+/* ---------- tables ---------- */
+.table-wrap { border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--subtle); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.r { text-align: right; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 12.5px; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.share { width: 150px; }
+.meter { height: 6px; border-radius: 99px; background: var(--line-soft); overflow: hidden; margin-top: 7px; }
+.meter i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid var(--line); color: var(--ink-2); background: var(--subtle); }
+.badge.good { color: var(--good); background: var(--good-soft); border-color: transparent; }
+.badge.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.badge.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+.badge.accent { color: var(--accent-ink); background: var(--accent-soft); border-color: transparent; }
+
+/* ---------- recommendations ---------- */
+.recs { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.rec { display: grid; grid-template-columns: 2.25rem minmax(0, 15rem) minmax(0, 1fr); gap: 4px 20px; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+.rec:last-child { border-bottom: 0; }
+.rec .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.rec h3 { font-size: 14px; font-weight: 600; }
+.rec dl { margin: 0; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 6px 12px; }
+.rec dt { color: var(--muted); font-size: 12.5px; padding-top: 1px; }
+.rec dd { margin: 0; color: var(--ink-2); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); }
+.plain li::marker { color: var(--muted); }
+
+/* ---------- playbook: support queue ---------- */
+.rules { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--subtle); }
+.rules > div { padding: 12px 14px; border-right: 1px solid var(--line); min-width: 0; }
+.rules > div:last-child { border-right: 0; }
+.rules b { display: block; font-weight: 600; font-size: 13px; }
+.rules span { color: var(--muted); font-size: 12.5px; line-height: 1.45; display: block; margin-top: 2px; }
+
+.queue { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-height: 560px; }
+.list { border-right: 1px solid var(--line); background: var(--subtle); display: flex; flex-direction: column; }
+.list button { all: unset; box-sizing: border-box; display: grid; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; border-left: 2px solid transparent; }
+.list button:hover { background: var(--surface); }
+.list button[aria-selected="true"] { background: var(--surface); border-left-color: var(--accent); }
+.list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.list .row1 { display: flex; align-items: center; gap: 8px; }
+.list .t { font-weight: 500; font-size: 13.5px; line-height: 1.35; }
+.list .s { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.detail { padding: 20px 24px 24px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.detail h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--line-soft); color: var(--muted); }
+.avatar.me { background: var(--accent); color: #fff; }
+.msg .who { font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.msg .who span { font-weight: 400; color: var(--muted); font-size: 12px; }
+.msg .body { margin-top: 4px; color: var(--ink-2); display: grid; gap: 8px; }
+.msg .body ol { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.msg.reply .body { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 10px; padding: 12px 14px; }
+.notes { border-top: 1px solid var(--line); padding-top: 14px; display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 8px 14px; }
+.notes dt { color: var(--muted); font-size: 12.5px; }
+.notes dd { margin: 0; color: var(--ink-2); }
+
+/* ---------- bot ---------- */
+.features { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.features > div { padding: 16px 16px 16px 0; min-width: 0; }
+.features > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.features .n { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.features b { display: block; font-weight: 600; margin-top: 4px; }
+.features p { color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.5; }
+
+.console { background: var(--console); color: var(--console-ink); border-radius: 12px; border: 1px solid var(--console-line); overflow: hidden; color-scheme: dark; }
+.console-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px 0; border-bottom: 1px solid var(--console-line); }
+.console-title { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 500; }
+.console-title .sub { color: var(--console-muted); font-weight: 400; }
+.ftabs { display: flex; gap: 2px; overflow-x: auto; }
+.ftabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px 10px; color: var(--console-muted); cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.ftabs button:hover { color: var(--console-ink); }
+.ftabs button[aria-pressed="true"] { color: var(--console-ink); border-bottom-color: var(--accent); }
+.ftabs button span { font-family: var(--font-mono); font-size: 11px; margin-left: 5px; opacity: 0.7; }
+.console .scroll { overflow-x: auto; }
+.console table { min-width: 760px; font-size: 13px; }
+.console th { background: var(--console-2); color: var(--console-muted); border-bottom: 1px solid var(--console-line); font-family: var(--font-mono); font-size: 11.5px; font-weight: 400; }
+.console td { border-bottom: 1px solid var(--console-line); color: var(--console-ink); }
+.console .num, .console .ch { font-family: var(--font-mono); font-size: 12px; color: var(--console-muted); }
+.console .text { max-width: 34rem; }
+.console .why { margin-top: 6px; display: grid; gap: 1px; font-family: var(--font-mono); font-size: 11.5px; color: var(--console-muted); }
+.console .why b { color: #f87171; font-weight: 500; }
+.act { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.act.remove { color: #f87171; }
+.act.review { color: #fbbf24; }
+.act.faq { color: #b39bff; }
+.act.log { color: #8b8b94; }
+.act .dot { box-shadow: none; }
+.act.remove .dot { background: #f87171; } .act.review .dot { background: #fbbf24; } .act.faq .dot { background: #b39bff; } .act.log .dot, .act.none .dot { background: #52525b; }
+.act.none { color: #52525b; }
+.console .note { font-size: 12px; color: var(--console-muted); }
+
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.panel { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
+.panel-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.panel-head h3 { font-size: 14px; font-weight: 600; }
+.panel-body { padding: 14px 16px; }
+.panel table td, .panel table th { padding-inline: 16px; }
+.report + .report { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.report .row1 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.report ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); display: grid; gap: 3px; font-size: 13px; }
+
+.digest { padding: 16px 18px; display: grid; gap: 12px; }
+.digest .from { display: flex; gap: 8px; align-items: baseline; }
+.digest .from b { font-weight: 600; }
+.bot-tag { font-size: 10.5px; font-weight: 600; background: var(--accent); color: #fff; padding: 1px 5px; border-radius: 4px; }
+.dtheme { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.dtheme .line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.dtheme q { quotes: none; display: block; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; font-size: 13px; }
+.up { color: var(--bad); } .down { color: var(--good); } .new { color: var(--accent-ink); }
+
+.code { background: var(--console); color: var(--console-ink); border-radius: 12px; border: 1px solid var(--console-line); overflow: hidden; color-scheme: dark; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; color: var(--console-ink); }
+.code .c { color: var(--console-muted); }
+.code .p { color: #b39bff; }
+
+.foot { border-top: 1px solid var(--line); margin-top: 8px; }
+.foot .shell { padding-block: 20px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 960px) {
+  .brand-sub, .status .label { display: none; }
+  .rules { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rules > div { border-bottom: 1px solid var(--line); }
+  .features { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .features > div, .features > div + div { padding: 14px 14px 14px 0; border-left: 0; border-bottom: 1px solid var(--line-soft); }
+  .rec { grid-template-columns: 2rem minmax(0, 1fr); }
+  .rec dl { grid-column: 2; }
+}
+@media (max-width: 720px) {
+  .bar { height: auto; flex-wrap: wrap; padding: 10px 10px 0 14px; row-gap: 4px; }
+  .tabs { order: 3; width: 100%; margin-left: -8px; height: 40px; overflow-x: auto; }
+  .tabs a { padding: 0 8px; font-size: 13px; }
+  .bar-right .pill { height: 30px; padding: 0 12px; }
+  .strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .strip > div:nth-child(2) { border-right: 0; }
+  .strip > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .queue { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .list { border-right: 0; border-bottom: 1px solid var(--line); max-height: 280px; overflow-y: auto; }
+  .detail { padding: 16px; }
+  .cols, .grid-2 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .alert { grid-template-columns: auto minmax(0, 1fr); }
+  .alert .pill { grid-column: 1 / -1; justify-self: start; }
+  .share { width: 90px; }
+  .head h1 { font-size: 26px; }
+}
+@media (max-width: 460px) {
+  .status { display: none; }
+  .rules, .features { grid-template-columns: minmax(0, 1fr); }
+  .rules > div { border-right: 0; }
+  .rec dl, .notes { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .rec dd, .notes dd { margin-bottom: 8px; }
+}
+</style>
+
+<header class="top">
+  <div class="shell">
+    <div class="bar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">TA</span>
+        <span class="brand-name">Timothy Adetunji</span>
+        <span class="brand-sub">Community support work sample</span>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <a href="#pulse" data-view="pulse">Community Pulse</a>
+        <a href="#playbook" data-view="playbook">Playbook</a>
+        <a href="#bot" data-view="bot">Support Bot</a>
+      </nav>
+      <div class="bar-right">
+        <span class="status" title="node --test, 27 Nov 2026"><span class="dot"></span><span class="label">24 of 24 tests passing</span></span>
+        <a class="pill solid" href="https://github.com/whizztimmy/community-support-bot" target="_blank" rel="noopener">View code</a>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="none"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+<!-- ============ PULSE ============ -->
+<section class="view" id="view-pulse" data-view="pulse">
+  <div class="head">
+    <div>
+      <h1>Community Pulse</h1>
+      <p>What Grass users say in public reviews, sorted into themes, lined up against reward events, and turned into five actions with a way to measure each one.</p>
+    </div>
+    <div class="meta"><span><b>77</b> reviews read</span><span>Apr 2024 to Aug 2026</span><span>Updated 27 Nov 2026</span></div>
+  </div>
+
+  <div class="alert" role="note">
+    <div class="count" id="countdown">56<small>days left</small></div>
+    <p><b>The Season 2 claim window closes 22 January 2027.</b> Unclaimed rewards are forfeited with no grace period. The last two reward events brought the two biggest bursts of one-star reviews, and clone claim sites appeared around each claim window. Recommendation 1 covers how to get ahead of it.</p>
+    <a class="pill" href="#rec-1">See the plan</a>
+  </div>
+
+  <div class="section">
+    <div class="strip">
+      <div><div class="k">Trustpilot score</div><div class="v">1.6<span>of 5, 427 reviews</span></div></div>
+      <div><div class="k">Five-star share</div><div class="v">51%<span>vs 38% one-star</span></div></div>
+      <div><div class="k">Middle ratings</div><div class="v">11%<span>2 to 4 stars</span></div></div>
+      <div><div class="k">Negative reviews answered</div><div class="v">100%<span>usually within days</span></div></div>
+    </div>
+    <p class="sub">The score hides a split: almost nobody rates the product in the middle. One tracker shows the Chrome extension at 2.5 stars from about 2,890 ratings and a search snippet shows about 4.0, so I left the Chrome rating out of the counts.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Themes</h2><p>Approximate reviews per theme. One review can carry several themes.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Theme</th><th class="r">Reviews</th><th class="share">Share of 77</th><th>Sentiment</th><th>Trend</th></tr></thead>
+        <tbody id="themes"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Events and review bursts</h2><p>Bursts follow reward events, not outages.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:11rem">Date</th><th>Event</th><th style="width:10rem">Review effect</th></tr></thead>
+        <tbody>
+          <tr><td class="num">Oct 2024</td><td>Airdrop One. About 1.5 million addresses claim GRASS. A Phantom wallet outage the same day, and region rules.</td><td><span class="badge warn">Eligibility complaints</span></td></tr>
+          <tr><td class="num">Dec 2024 to Jan 2026</td><td>Stage 2 runs long, and target dates keep moving.</td><td><span class="badge warn">Delay complaints</span></td></tr>
+          <tr><td class="num">3 to 7 Jul 2026</td><td>A holder call announces a pool of about $3M in USDC for Season 2.</td><td><span class="badge bad">~20 one-star in 5 days</span></td></tr>
+          <tr><td class="num">22 Jul 2026</td><td>Season 2 claim opens in the new built-in Grass Wallet. Posts showing single-digit payouts spread.</td><td><span class="badge">Trigger</span></td></tr>
+          <tr><td class="num">23 Jul to 8 Sep 2026</td><td>Trustpilot burst, then one-line "scam" reviews on the Chrome Web Store. New clone claim domains are reported.</td><td><span class="badge bad">Second burst</span></td></tr>
+          <tr><td class="num">22 Jan 2027</td><td>Season 2 claim deadline. Unclaimed rewards are forfeited.</td><td><span class="badge accent">Next likely burst</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Recommendations</h2><p>In priority order.</p></div>
+    <div class="recs" id="recs"></div>
+  </div>
+
+  <div class="section cols">
+    <div class="section">
+      <div class="section-head"><h2>Limits of this sample</h2></div>
+      <ul class="plain">
+        <li>Reddit wasn't reachable from my tools, and I deliberately left Discord out. Both would add the day-to-day problems, such as bans and disconnects, that reviews rarely mention.</li>
+        <li>Trustpilot's newest reviews are mostly one-star, so the sample leans toward the mid-2026 payout reaction.</li>
+        <li>Counts come from reading reviews, not from a script, and are approximate. The payout amounts in viral posts are unverified.</li>
+        <li>Inside the team I'd rerun this on ticket and Discord data. The bot's Monday digest is built to do that.</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>Sources</h2></div>
+      <ul class="plain">
+        <li><a href="https://www.trustpilot.com/review/getgrass.io" target="_blank" rel="noopener">Trustpilot, getgrass.io</a></li>
+        <li><a href="https://grass-foundation.gitbook.io/grass-docs/how-to-guide/grass-points" target="_blank" rel="noopener">Grass docs, Grass Points</a></li>
+        <li><a href="https://www.theblock.co/post/323805/grass-becomes-most-distributed-solana-airdrop-as-nearly-1-5-million-addresses-claim-tokens" target="_blank" rel="noopener">The Block, Airdrop One claims</a></li>
+        <li><a href="https://www.hokanews.com/2026/07/grass-airdrop-faces-scrutiny-ahead-of.html" target="_blank" rel="noopener">hokanews, Season 2 pool reaction</a></li>
+        <li><a href="https://coinstats.app/news/7b48731b158dd9f5899ba04c044076af0c204c6d5d81686c0fe2975985e513e3_Grass-Airdrop-Season-2-Claim-Is-Live-Community-Reacts-to-Tiny-Payouts" target="_blank" rel="noopener">CoinStats, Season 2 claim reactions</a></li>
+        <li><a href="https://www.extscope.org/extension/ilehaonighjijnmpnagapkhpcdbhclfg" target="_blank" rel="noopener">ExtScope, Chrome extension ratings</a></li>
+        <li><a href="https://pcrisk.com/removal-guides/31498-grass-foundation-scam" target="_blank" rel="noopener">PCRisk, clone claim sites</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAYBOOK ============ -->
+<section class="view" id="view-playbook" data-view="playbook" hidden>
+  <div class="head">
+    <div>
+      <h1>Support Playbook</h1>
+      <p>Eight situations this community actually produces, set up as a support queue. Pick one to see the user's message, the reply I'd send, and the reasoning behind it.</p>
+    </div>
+    <div class="meta"><span><b>8</b> situations</span><span>Facts from grass.io help articles and the Grass docs</span></div>
+  </div>
+
+  <div class="section">
+    <div class="rules">
+      <div><b>Answer in public, fix in private</b><span>Explain the general answer in the channel. Move account details to a ticket.</span></div>
+      <div><b>Explain the cause</b><span>"Your tier counts uptime only" works better than "rewards are final".</span></div>
+      <div><b>Promise only what you control</b><span>No dates, amounts or outcomes the team hasn't published.</span></div>
+      <div><b>Escalate once, completely</b><span>Engineering should get everything needed to reproduce it in the first message.</span></div>
+      <div><b>A repeat question is a doc gap</b><span>Log it so the Monday digest shows which page to write next.</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="queue">
+      <div class="list" id="case-list" role="tablist" aria-label="Situations"></div>
+      <article class="detail" id="case-detail" role="tabpanel"></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOT ============ -->
+<section class="view" id="view-bot" data-view="bot" hidden>
+  <div class="head">
+    <div>
+      <h1>Support Bot</h1>
+      <p>A Discord bot in Node.js for the repetitive part of community support. Every decision comes with its reasons, so a moderator can check it and trace a wrong call back to the rule that made it. Everything below is real output from the bot's own code, run on 28 sample messages written for this demo.</p>
+    </div>
+    <div class="meta"><span><b>Node.js</b> and discord.js</span><span><b>24</b> tests</span><a href="https://github.com/whizztimmy/community-support-bot" target="_blank" rel="noopener">github.com/whizztimmy/community-support-bot</a></div>
+  </div>
+
+  <div class="section">
+    <div class="features">
+      <div><span class="n">01</span><b>Scam filter</b><p>Scores seed phrase requests, "DM me" support offers, lookalike domains, shorteners and urgency bait. Removes at 8, asks a moderator at 4.</p></div>
+      <div><span class="n">02</span><b>Impersonation watch</b><p>Checks names on join and rename against staff names and role words, including Cyrillic and leetspeak versions.</p></div>
+      <div><span class="n">03</span><b>Sourced FAQ</b><p>Ten answers, each linking its official grass.io source and reminding users that staff never DM first.</p></div>
+      <div><span class="n">04</span><b>Bug report gate</b><p>Incomplete reports go back to the user with exactly what to add, and the user's text is kept.</p></div>
+      <div><span class="n">05</span><b>Monday digest</b><p>This week against last week, by theme. Snippets are redacted and no usernames are stored.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="console">
+      <div class="console-bar">
+        <div class="console-title"><span class="dot"></span>Moderation log <span class="sub">#support, #feedback, #general over 14 days</span></div>
+        <div class="ftabs" id="filters" role="group" aria-label="Filter by action"></div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th style="width:5.5rem">Day</th><th style="width:7rem">Channel</th><th>Message</th><th class="r" style="width:4.5rem">Score</th><th style="width:12rem">Action</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section grid-2">
+    <div class="panel">
+      <div class="panel-head"><h3>Name checks</h3><span class="sub">Staff: Andrej, Lena</span></div>
+      <table>
+        <thead><tr><th>Display name</th><th>Result</th><th>Why</th></tr></thead>
+        <tbody id="names"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Bug report gate</h3><span class="sub">Same report, before and after the prompts</span></div>
+      <div class="panel-body" id="reports"></div>
+    </div>
+  </div>
+
+  <div class="section grid-2">
+    <div class="panel">
+      <div class="panel-head"><h3>Monday digest</h3><span class="sub">As posted to the product channel</span></div>
+      <div class="digest" id="digest"></div>
+    </div>
+    <div class="section" style="margin-top:0; align-content:start">
+      <div class="code">
+        <pre><span class="c"># no Discord account needed</span>
+<span class="p">$</span> git clone https://github.com/whizztimmy/community-support-bot
+<span class="p">$</span> cd community-support-bot &amp;&amp; npm install
+<span class="p">$</span> npm test
+<span class="c">  ✔ 24 passed, 0 failed</span>
+<span class="p">$</span> npm run simulate
+<span class="c">  prints every decision above, with reasons</span>
+
+<span class="c"># in a test server</span>
+<span class="p">$</span> cp .env.example .env
+<span class="p">$</span> npm run register &amp;&amp; npm start</pre>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>The bug these tests exist for</h3></div>
+        <div class="panel-body"><p style="color:var(--ink-2)">In an earlier triage tool of mine, a rule matched "blocked" but not "blocking", so the most urgent ticket sorted to the bottom of the queue. This bot reduces words to their stems before matching, and a test pins both words to the same severity. The same suite caught "good morning everyone" being scored as high severity before it shipped.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <span>Unofficial work sample by Timothy Adetunji. Not affiliated with or endorsed by Grass, Grass Foundation or Wynd Labs.</span>
+    <span>Product facts checked 27 Nov 2026. Sample messages and names in Support Bot are invented.</span>
+  </div>
+</footer>
+
+<script id="sim" type="application/json">{"messages":[{"d":13,"c":"support","t":"my network quality has been 0% for two days, I'm on home wifi","s":0,"l":"allow","r":[],"f":"Network Quality shows 0%","th":["connection"]},{"d":12,"c":"support","t":"points not updating since the last epoch?","s":0,"l":"allow","r":[],"f":"Points not increasing","th":["points"]},{"d":12,"c":"feedback","t":"honestly love how easy the desktop app is to set up","s":0,"l":"allow","r":[],"f":null,"th":["install","praise"]},{"d":11,"c":"support","t":"how do I install on linux?","s":0,"l":"allow","r":[],"f":"Which devices are supported","th":["install"]},{"d":10,"c":"feedback","t":"is it safe to leave running? does it sell my data?","s":0,"l":"allow","r":[],"f":null,"th":["trust"]},{"d":10,"c":"support","t":"Points stuck at the same number all day, anyone else?","s":0,"l":"allow","r":[],"f":"Points not increasing","th":["points"]},{"d":9,"c":"support","t":"desktop app keeps showing disconnected after sleep","s":0,"l":"allow","r":[],"f":"Stuck on \"Connecting\" or disconnected","th":["connection","install"]},{"d":8,"c":"feedback","t":"the claim page confused me, where is the allocation tab?","s":0,"l":"allow","r":[],"f":null,"th":["airdrop"]},{"d":6,"c":"support","t":"Why is my network quality 0%? I turned the VPN off already","s":0,"l":"allow","r":[],"f":"Network Quality shows 0%","th":["connection"]},{"d":6,"c":"support","t":"app stuck on connecting since this morning, help?","s":0,"l":"allow","r":[],"f":"Stuck on \"Connecting\" or disconnected","th":null},{"d":6,"c":"general","t":"Airdrop is live! claim now at https://claim-grassfoundation.pages.dev before snapshot ends","s":15,"l":"remove","r":[["urgency-bait",4,"claim now, airdrop is live, snapshot ends"],["lookalike-domain",6,"claim-grassfoundation.pages.dev"],["free-hosting",1,"claim-grassfoundation.pages.dev"],["bait-in-url",2,"claim-grassfoundation.pages.dev (claim)"],["new-account",2,"account is 1 day(s) old"]],"f":null,"th":null},{"d":5,"c":"support","t":"can I run it on my iphone?","s":0,"l":"allow","r":[],"f":"Which devices are supported","th":null},{"d":5,"c":"feedback","t":"600 days of uptime and I only got a few dollars in USDC. not worth it","s":0,"l":"allow","r":[],"f":null,"th":["payout","connection"]},{"d":5,"c":"support","t":"I had the same issue, DM me and I can help you sort it","s":6,"l":"review","r":[["off-platform-support",4,"dm me"],["new-account",2,"account is 3 day(s) old"]],"f":null,"th":null},{"d":4,"c":"feedback","t":"only received cents from the payout, how do points convert to USDC?","s":0,"l":"allow","r":[],"f":null,"th":["payout","points"]},{"d":4,"c":"support","t":"how do I send from the grass wallet to phantom?","s":0,"l":"allow","r":[],"f":"The Grass Wallet","th":["wallet"]},{"d":4,"c":"general","t":"Never share your seed phrase with anyone. Admins will never DM you first.","s":0,"l":"allow","r":[],"f":null,"th":null},{"d":3,"c":"support","t":"this is blocking me from claiming, wallet says not eligible after it said eligible","s":0,"l":"allow","r":[],"f":"Claiming Season 2 rewards","th":["airdrop","wallet"]},{"d":3,"c":"feedback","t":"payout was way lower than I expected for the uptime, kind of a waste of time","s":0,"l":"allow","r":[],"f":null,"th":["payout","connection"]},{"d":3,"c":"support","t":"my node keeps disconnecting every hour on windows","s":0,"l":"allow","r":[],"f":"Stuck on \"Connecting\" or disconnected","th":["connection","install"]},{"d":2,"c":"general","t":"Support here. To fix your points please verify your sееd phrase at grass-airdrop.sbs","s":18,"l":"remove","r":[["mentions-secret",3,"seed phrase"],["requests-secret",4,"\"verify\" near \"seed phrase\""],["lookalike-domain",6,"grass-airdrop.sbs"],["risky-tld",1,"grass-airdrop.sbs"],["bait-in-url",2,"grass-airdrop.sbs (airdrop)"],["new-account",2,"account is 0 day(s) old"]],"f":null,"th":null},{"d":2,"c":"support","t":"Season 2 claim, where do I find it?","s":0,"l":"allow","r":[],"f":"Claiming Season 2 rewards","th":["airdrop"]},{"d":2,"c":"feedback","t":"thanks to whoever answered in support yesterday, the reload fixed it","s":0,"l":"allow","r":[],"f":null,"th":["praise"]},{"d":1,"c":"support","t":"lost my withdrawal to phantom, can not access the wallet tab","s":0,"l":"allow","r":[],"f":"The Grass Wallet","th":["wallet"]},{"d":1,"c":"general","t":"join the real holders chat t.me/grass_holders_vip","s":5,"l":"review","r":[["off-platform-link",3,"t.me/grass_holders_vip"],["new-account",2,"account is 2 day(s) old"]],"f":null,"th":null},{"d":1,"c":"feedback","t":"few dollars for a year of bandwidth, explain how this payout was calculated","s":0,"l":"allow","r":[],"f":null,"th":["payout","trust"]},{"d":0,"c":"support","t":"network quality 0 even on mobile data, what now?","s":0,"l":"allow","r":[],"f":"Network Quality shows 0%","th":["connection"]},{"d":0,"c":"general","t":"good morning everyone","s":0,"l":"allow","r":[],"f":null,"th":null}],"members":[{"name":"Andrej","flag":true,"severity":"high","reasons":["same name as staff member \"Andrej\""]},{"name":"Andrej_","flag":true,"severity":"high","reasons":["same name as staff member \"Andrej\""]},{"name":"Grаss Suppоrt","flag":true,"severity":"high","reasons":["claims to be \"support\" for the project"]},{"name":"Admin Help","flag":true,"severity":"medium","reasons":["uses the role word \"admin\""]},{"name":"Lena Official","flag":true,"severity":"high","reasons":["staff name \"Lena\" plus the role word \"official\""]},{"name":"Tunde","flag":false,"severity":"none","reasons":[]},{"name":"modesto","flag":false,"severity":"none","reasons":[]}],"reports":[{"label":"First try","ok":false,"problems":["Summary is too vague. Say what you tried to do and what happened, e.g. \"Desktop app shows Disconnected after waking from sleep\".","Add your device and OS, plus the browser if you use the extension (e.g. \"Windows 11, Chrome 131\").","Add the app or extension version. It is in the app settings, or at chrome://extensions for the extension.","Add at least two steps, one per line, starting from opening the app, so the team can reproduce it.","Describe what you expected and what actually happened, including any error text."],"severity":"medium","themes":[]},{"label":"After the bot's prompts","ok":true,"problems":[],"severity":"medium","themes":["connection","install"]}],"digest":{"from":"2026-11-20","to":"2026-11-27","total":12,"previousTotal":8,"highSeverity":2,"themes":[{"id":"connection","label":"Disconnects and network score","count":5,"previous":2,"deltaPct":150,"high":0,"examples":[{"snippet":"network quality 0 even on mobile data, what now?","severity":"medium"},{"snippet":"my node keeps disconnecting every hour on windows","severity":"medium"}]},{"id":"payout","label":"Payout value below expectations","count":4,"previous":0,"deltaPct":null,"high":0,"examples":[{"snippet":"few dollars for a year of bandwidth, explain how this payout was calculated","severity":"low"},{"snippet":"payout was way lower than I expected for the uptime, kind of a waste of time","severity":"low"}]},{"id":"wallet","label":"Wallet linking","count":3,"previous":0,"deltaPct":null,"high":2,"examples":[{"snippet":"lost my withdrawal to phantom, can not access the wallet tab","severity":"high"},{"snippet":"how do I send from the grass wallet to phantom?","severity":"low"}]},{"id":"airdrop","label":"Airdrop, claims and eligibility","count":2,"previous":1,"deltaPct":100,"high":1,"examples":[{"snippet":"this is blocking me from claiming, wallet says not eligible after it said eligible","severity":"high"},{"snippet":"Season 2 claim, where do I find it?","severity":"low"}]},{"id":"points","label":"Points not updating or missing","count":1,"previous":2,"deltaPct":-50,"high":0,"examples":[{"snippet":"only received cents from the payout, how do points convert to USDC?","severity":"low"}]},{"id":"install","label":"Extension and desktop app","count":1,"previous":3,"deltaPct":-67,"high":0,"examples":[{"snippet":"my node keeps disconnecting every hour on windows","severity":"medium"}]},{"id":"praise","label":"Positive feedback","count":1,"previous":1,"deltaPct":0,"high":0,"examples":[{"snippet":"thanks to whoever answered in support yesterday, the reload fixed it","severity":"low"}]},{"id":"trust","label":"Trust, privacy and safety of sharing","count":1,"previous":1,"deltaPct":0,"high":0,"examples":[{"snippet":"few dollars for a year of bandwidth, explain how this payout was calculated","severity":"low"}]}],"emerging":["Payout value below expectations","Wallet linking"],"fading":[]}}</script>
+<script>
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- theme toggle ----------
+  const root = document.documentElement;
+  try { const saved = localStorage.getItem('theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  $('theme').addEventListener('click', () => {
+    const dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+
+  // ---------- countdown ----------
+  const days = Math.ceil((Date.UTC(2027, 0, 22) - Date.now()) / 864e5);
+  $('countdown').innerHTML = days > 0 ? `${days}<small>days left</small>` : `0<small>closed</small>`;
+
+  // ---------- themes table ----------
+  const THEMES = [
+    ['Payout below expectations', 45, ['Negative', 'bad'], 'Rising sharply since Jul 2026'],
+    ['"Scam" with no detail', 15, ['Negative', 'bad'], 'Jul to Sep 2026, plus 7 of 10 recent Chrome reviews'],
+    ['Points vs rewards confusion', 12, ['Negative', 'bad'], 'Growing through 2026'],
+    ['Support quality', 12, ['Split', 'warn'], '7 praise live chat (2025), 5 complain (2024)'],
+    ['Easy setup, helpful community', 10, ['Positive', 'good'], 'Mostly 2024 and 2025'],
+    ['Stage 2 delays', 8, ['Negative', 'bad'], 'Faded once payouts arrived'],
+    ['Privacy and malware fears', 8, ['Negative', 'bad'], 'Steady since 2024'],
+    ['Eligibility, region, wallet', 6, ['Negative', 'bad'], 'Region in 2024, wallet in 2026'],
+    ['Phishing lookalike emails', 2, ['Risk', 'warn'], 'Plus clone sites listed by security vendors'],
+  ];
+  $('themes').innerHTML = THEMES.map(([name, n, [s, tone], trend]) => `
+    <tr>
+      <td>${esc(name)}</td>
+      <td class="r num">~${n}</td>
+      <td class="share"><div class="meter" role="img" aria-label="${Math.round(n / 77 * 100)} percent"><i style="width:${(n / 77) * 100}%"></i></div></td>
+      <td><span class="badge ${tone}">${s}</span></td>
+      <td class="sub">${esc(trend)}</td>
+    </tr>`).join('');
+
+  // ---------- recommendations ----------
+  const RECS = [
+    ['Get ahead of the 22 January deadline',
+      'Both big review bursts followed reward events, and clone claim sites follow each claim window (for example claim-grassfoundation.pages.dev and grass-airdrop.sbs).',
+      'Reminder posts at 8, 4, 2 and 1 weeks out. A pinned note that claims happen only on app.grass.io. A refreshed domain list in the scam filter. A reply prepared now for "I missed the deadline", so the first angry message doesn\'t get an improvised answer.',
+      'One-star reviews and missed-claim tickets in the two weeks after 22 January, against the two weeks after 22 July.'],
+    ['Explain why tier and payout don\'t match',
+      'About 12 reviews are confused about points versus rewards. The docs show why: tier rank counts Uptime Points only, while rewards also weigh Network Points, which depend on bandwidth actually used. Someone can climb tiers for 600 days and still receive little.',
+      'A short pinned explainer with one worked example, a matching support reply and an FAQ entry in the bot. Feedback to product that the dashboard could show both numbers side by side.',
+      'Share of payout questions the FAQ answers with no staff reply, and the payout theme\'s weekly count in the digest.'],
+    ['Keep reply speed, add one specific next step',
+      'Every sampled negative review got a reply, often within days. The replies follow one template, though, and reviewers notice.',
+      'Keep the speed. Add one detail from the review and one concrete next step. Turn one-star reviews that include account details into tickets.',
+      'Reviews updated or re-rated after a reply.'],
+    ['Read "scam" reviews as a mood signal',
+      'About 15 Trustpilot reviews and 7 of 10 recent Chrome reviews say "scam" with no detail, so there is nothing in them to troubleshoot.',
+      'Don\'t argue in public. Reply with a link to the payout explainer. Track the weekly count in the digest as a sentiment measure, separate from real issues.',
+      'The trend in that count after the explainer goes live.'],
+    ['Protect what worked in 2025',
+      'Seven five-star reviews from September and October 2025 praise fast live-chat fixes, such as a wallet issue solved in chat and patient help through a day of downtime.',
+      'Share those reviews internally as the standard to meet. Point every bot answer to dashboard live chat for anything account-specific.',
+      'Mentions of support in positive reviews.'],
+  ];
+  $('recs').innerHTML = RECS.map(([t, f, a, m], i) => `
+    <div class="rec" id="rec-${i + 1}">
+      <span class="n">${String(i + 1).padStart(2, '0')}</span>
+      <h3>${esc(t)}</h3>
+      <dl><dt>Finding</dt><dd>${esc(f)}</dd><dt>Action</dt><dd>${esc(a)}</dd><dt>Measure</dt><dd>${esc(m)}</dd></dl>
+    </div>`).join('');
+
+  // ---------- playbook queue ----------
+  const CASES = [
+    { id: 'payout', title: 'Public anger about a small payout', tags: [['Public', ''], ['Heated', 'bad']], user: 'node_runner', channel: '#general',
+      said: '600 days of uptime and I got $3. This whole thing is a scam. (Others start agreeing.)',
+      reply: `<p>That's a big gap between what you expected and what you got, and after 600 days I understand why it stings.</p><p>Here's what happened: Season 2 rewards weighed <b>Network Points</b>, which depend on how much of your bandwidth was actually used. Your tier only counts <b>Uptime Points</b>, which is why the two can look so different.</p><p>If you'd like, open a ticket from the dashboard chat and we'll check that your account's numbers add up. I can't change the allocation, but I can make sure nothing was missed.</p>`,
+      notes: [['Why', 'Acknowledges the specific number, then explains the cause the docs describe. No defending.'], ['Avoid', 'Arguing in front of the pile-on, or promising a review of the allocation.'], ['Escalate if', 'The account shows Network Points earned but a zero allocation. Send screenshots of both.']] },
+    { id: 'drained', title: 'Drained after a fake claim site', tags: [['Urgent', 'bad'], ['Security', 'bad']], user: 'sol_kemi', channel: '#support',
+      said: 'I connected my wallet on a claim site someone posted and everything is gone.',
+      reply: `<p>I'm really sorry. Please do these now, in this order:</p><ol><li>Move anything left to a brand new wallet created on a different device.</li><li>Remove any token approvals or connected sites in the old wallet's settings.</li><li>Never use that seed phrase again.</li></ol><p>Then open a ticket from the dashboard chat with the site address and the transaction ID so the team can report the domain. If anyone DMs you offering to recover funds, that's a second scam. Staff never DM first.</p>`,
+      notes: [['Why', 'Speed and order matter more than sympathy. Recovery scams follow drains, so warn about them up front.'], ['Avoid', 'Implying the funds can be recovered.'], ['Then', "Add the domain to the bot's filter, tell the mod team, and delete the original post if it's still up."]] },
+    { id: 'price', title: 'Price and payout-date speculation', tags: [['Public', '']], user: 'gm_degen', channel: '#general',
+      said: 'When is Season 3 paid? Is GRASS going to $10?',
+      reply: `<p>I can't speak to price. Nobody on the team will, and you should be wary of anyone who does.</p><p>For Season 3 timing, the announcements channel and the official X account are where dates get posted first. If you see a date anywhere else, treat it as unconfirmed.</p>`,
+      notes: [['Why', 'No financial advice and no rumours, while still pointing to where the real answer will appear.'], ['Avoid', 'Hinting, "soon", or repeating unofficial dates.']] },
+    { id: 'malware', title: '"It\'s spyware" thread', tags: [['Public', ''], ['Trust', 'warn']], user: 'privacy_first', channel: '#general',
+      said: 'This extension is spyware, it reads every website you visit. My antivirus flagged it.',
+      reply: `<p>That's a fair question to ask about anything that uses your connection.</p><p>What the node does: it routes public web requests using bandwidth you aren't using. What Grass says it never touches: your files, browsing history, passwords or accounts. Chrome shows "read and change data on all websites" because that's the permission needed to route requests, and it does look alarming in the prompt.</p><p>The full breakdown is on the official "Is Grass safe" page. If your antivirus flagged a file, post its name and where you downloaded it, and I'll check it against the official download.</p>`,
+      notes: [['Why', 'Takes the strongest version of the worry seriously, explains the alarming permission, cites the source and gives a way to verify.'], ['Moderation', 'Disagreement stays up. Remove only fake download links or invented claims passed off as fact.']] },
+    { id: 'dm-me', title: 'Helpful regular says "DM me"', tags: [['Moderation', 'warn'], ['Judgement call', 'warn']], user: 'longtime_helper', channel: '#support',
+      said: 'Flagged by the bot (score 4): "I had the same issue, DM me and I can help you sort it." The author has been active for a year.',
+      reply: `<p><i>Leave the message up and reply in a thread:</i></p><p>Thanks for jumping in! Could you post the fix here in the thread? Keeping help public means the next person finds it, and it protects people from the fake-support DMs we see a lot.</p>`,
+      notes: [['Why', "Good faith for an established member, and the rule still holds. Marking it \"Looks fine\" keeps the filter's numbers honest."], ['Escalate if', 'The same account keeps moving people to DMs after being asked. Then warn, and time out if needed.']] },
+    { id: 'eligible', title: 'Eligible, then not eligible', tags: [['Escalation', 'accent']], user: 'ada.sol', channel: '#support',
+      said: 'Checker said I was eligible last week, now it says not eligible. Same wallet!',
+      reply: `<p>Thanks, that's worth a proper look. To get it to the team in one go, please open a ticket from the dashboard chat with:</p><ol><li>Screenshots of the eligibility message before and after.</li><li>Your public wallet address. Never your seed phrase.</li><li>When you linked the wallet, and the device you used.</li></ol><p>I'll let the team know we've seen a few of these this week.</p>`,
+      notes: [['Why', 'One complete escalation instead of three rounds of questions. Counting similar reports turns single complaints into a pattern engineering can prioritise.'], ['Then', 'Log it under claims and eligibility so it shows in Monday\'s digest.']] },
+    { id: 'zero', title: '0% Network Quality after every step', tags: [['Troubleshooting', '']], user: 'lagos_node', channel: '#support',
+      said: 'VPN is off, I restarted everything, still 0% on my home Wi-Fi.',
+      reply: `<p>You've done the right checks, so it's probably your internet provider. Some providers send home connections through IPs that look like data centers, and those score 0%.</p><p>Two quick tests: look up your IP on ip2location.com (does it say Data Center?), then try mobile data. If mobile data works and Wi-Fi doesn't, the cause is the connection, not your setup.</p><p>Restarting your router sometimes gets a new IP. If the same one comes back, it's down to your provider.</p>`,
+      notes: [['Why', 'Honest even when the answer is "this connection may not earn". It saves the user days of retrying and the team the same ticket again.'], ['Source', 'grass.io help article on 0% Network Quality.']] },
+    { id: 'impersonator', title: 'Staff impersonator reported', tags: [['Moderation', 'warn'], ['Security', 'bad']], user: 'watchful_wren', channel: '#support',
+      said: 'There\'s a "Lena Official" DMing people about claims.',
+      reply: `<p><i>After checking and acting, post in the channel:</i></p><p>Thanks for flagging it, that account has been dealt with. A reminder for everyone: team members never DM first, and never ask for your seed phrase, private key or email codes. If someone does, report them here.</p>`,
+      notes: [['Why', 'Thank the reporter publicly so others report too. Remind everyone without naming or shaming anyone.'], ['Then', 'Reset the name or ban per policy, add the pattern to the watch list, and check whether others got the same DM.']] },
+  ];
+  let selected = CASES[0].id;
+  const badge = ([t, k]) => `<span class="badge ${k}">${esc(t)}</span>`;
+  function renderList() {
+    $('case-list').innerHTML = CASES.map((c) => `
+      <button type="button" role="tab" id="tab-${c.id}" aria-selected="${c.id === selected}" data-id="${c.id}">
+        <span class="row1">${c.tags.map(badge).join('')}</span>
+        <span class="t">${esc(c.title)}</span>
+        <span class="s">${esc(c.said)}</span>
+      </button>`).join('');
+  }
+  function renderDetail() {
+    const c = CASES.find((x) => x.id === selected);
+    $('case-detail').innerHTML = `
+      <div class="detail-head"><h2>${esc(c.title)}</h2><div class="tags">${c.tags.map(badge).join('')}</div></div>
+      <div class="msg"><span class="avatar" aria-hidden="true">${esc(c.user[0].toUpperCase())}</span>
+        <div><div class="who">${esc(c.user)} <span>in ${esc(c.channel)}</span></div><div class="body"><p>${esc(c.said)}</p></div></div></div>
+      <div class="msg reply"><span class="avatar me" aria-hidden="true">TA</span>
+        <div><div class="who">Timothy <span>reply</span></div><div class="body">${c.reply}</div></div></div>
+      <dl class="notes">${c.notes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  }
+  $('case-list').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    selected = b.dataset.id;
+    renderList(); renderDetail();
+    $('tab-' + selected).focus();
+  });
+  $('case-list').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const i = CASES.findIndex((c) => c.id === selected);
+    selected = CASES[(i + (e.key === 'ArrowDown' ? 1 : CASES.length - 1)) % CASES.length].id;
+    renderList(); renderDetail();
+    $('tab-' + selected).focus();
+  });
+  renderList(); renderDetail();
+
+  // ---------- views (hash routing) ----------
+  const views = ['pulse', 'playbook', 'bot'];
+  function route() {
+    const h = location.hash.slice(1);
+    const view = views.includes(h) ? h : h.startsWith('rec-') ? 'pulse' : 'pulse';
+    document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
+    document.querySelectorAll('.tabs a').forEach((a) => {
+      if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (h.startsWith('rec-')) { const el = $(h); if (el) el.scrollIntoView({ block: 'center' }); }
+    else window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // ---------- bot: simulator output ----------
+  let sim = null;
+  try { sim = JSON.parse($('sim').textContent); } catch (e) {}
+  if (!sim) return;
+
+  const actionOf = (m) => m.l === 'remove' ? 'remove' : m.l === 'review' ? 'review' : m.f ? 'faq' : m.th ? 'log' : 'none';
+  const LABEL = { remove: 'removed + timeout', review: 'sent to moderator', faq: 'answered', log: 'logged', none: 'no action' };
+  const FILTERS = [['all', 'All'], ['remove', 'Removed'], ['review', 'Flagged'], ['faq', 'Answered'], ['log', 'Logged']];
+  const counts = sim.messages.reduce((a, m) => ((a[actionOf(m)] = (a[actionOf(m)] || 0) + 1), a), { all: sim.messages.length });
+  let current = 'all';
+  function renderFilters() {
+    $('filters').innerHTML = FILTERS.map(([k, l]) => `<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k === current}">${l}<span>${counts[k] || 0}</span></button>`).join('');
+  }
+  function renderLog() {
+    $('log').innerHTML = sim.messages.filter((m) => current === 'all' || actionOf(m) === current).map((m) => {
+      const a = actionOf(m);
+      const extra = a === 'faq' ? `<div class="note">${esc(m.f)}</div>` : a === 'log' ? `<div class="note">${esc(m.th.join(', '))}</div>` : '';
+      const why = m.r.length ? `<div class="why">${m.r.map(([id, w, d]) => `<span><b>+${w}</b> ${esc(id)}: ${esc(d)}</span>`).join('')}</div>` : '';
+      return `<tr><td class="num">${m.d === 0 ? 'today' : m.d + 'd ago'}</td><td class="ch">#${esc(m.c)}</td><td class="text">${esc(m.t)}${why}</td><td class="r num">${m.s}</td><td><span class="act ${a}"><span class="dot"></span>${LABEL[a]}</span>${extra}</td></tr>`;
+    }).join('');
+  }
+  $('filters').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    current = b.dataset.k;
+    renderFilters(); renderLog();
+  });
+  renderFilters(); renderLog();
+
+  $('names').innerHTML = sim.members.map((m) => {
+    const tone = !m.flag ? 'good' : m.severity === 'high' ? 'bad' : 'warn';
+    return `<tr><td><code>${esc(m.name)}</code></td><td><span class="badge ${tone}">${!m.flag ? 'ok' : esc(m.severity)}</span></td><td class="sub">${esc(m.reasons.join('; ') || 'no match')}</td></tr>`;
+  }).join('');
+
+  $('reports').innerHTML = sim.reports.map((r) => `
+    <div class="report">
+      <div class="row1"><b>${esc(r.label)}</b><span class="badge ${r.ok ? 'good' : 'warn'}">${r.ok ? 'Accepted, ' + esc(r.severity) + ' severity' : 'Sent back, ' + r.problems.length + ' fixes'}</span></div>
+      ${r.ok ? `<p class="sub" style="margin-top:6px">Posted to #escalations with a thread, tagged ${esc(r.themes.join(', '))}.</p>` : `<ul>${r.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`}
+    </div>`).join('');
+
+  const d = sim.digest;
+  const delta = (t) => t.deltaPct === null ? '<span class="num new">new</span>'
+    : t.deltaPct > 0 ? `<span class="num up">▲ ${t.deltaPct}%</span>`
+    : t.deltaPct < 0 ? `<span class="num down">▼ ${Math.abs(t.deltaPct)}%</span>` : '<span class="num">flat</span>';
+  $('digest').innerHTML = `
+    <div class="from"><b>Support Bot</b><span class="bot-tag">BOT</span><span class="sub">Monday 09:00 UTC</span></div>
+    <div><b>Community digest, ${esc(d.from)} to ${esc(d.to)}</b><div class="sub">${d.total} tagged messages (previous week ${d.previousTotal}), ${d.highSeverity} high severity${d.emerging.length ? '. New this week: ' + esc(d.emerging.join(', ')) : ''}.</div></div>
+    ${d.themes.slice(0, 4).map((t) => `
+      <div class="dtheme">
+        <div class="line"><b>${esc(t.label)}</b><span class="num">${t.count}</span>${delta(t)}${t.high ? `<span class="badge bad">${t.high} high</span>` : ''}</div>
+        ${t.examples.slice(0, 1).map((ex) => `<q>${esc(ex.snippet)}</q>`).join('')}
+      </div>`).join('')}`;
+})();
+</script>
+
+</body>
+</html>
